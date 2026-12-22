@@ -1,8 +1,6 @@
 name: Amazon Price Check
 
 on:
-  schedule:
-    - cron: "3-59/6 * * * *"
   workflow_dispatch:
 
 jobs:
