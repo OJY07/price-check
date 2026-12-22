@@ -3,6 +3,8 @@ import random
 import re
 import smtplib
 from email.message import EmailMessage
+
+import requests
 from playwright.sync_api import sync_playwright
 from playwright_stealth import Stealth
 
@@ -45,7 +47,7 @@ def get_price() -> float | None:
         title = page.title()
         print("Page title:", title)
 
-        # Safety check: make sure we are actually on the MacBook Air page, not the homepage or a block page
+        # Safety check: ensure we are on the actual MacBook Air page, not the homepage or a block page
         if "MacBook" not in title:
             browser.close()
             return None
@@ -67,6 +69,17 @@ def get_price() -> float | None:
 
         browser.close()
     return None
+
+
+def make_call(current_price: float):
+    key = os.environ["IFTTT_WEBHOOK_KEY"]
+    url = f"https://maker.ifttt.com/trigger/macbook_price_drop/with/key/{key}"
+    resp = requests.post(
+        url,
+        json={"value1": f"${current_price:,.2f}"},
+        timeout=15,
+    )
+    print("IFTTT call triggered:", resp.status_code, resp.text)
 
 
 def send_email(current_price: float):
@@ -96,5 +109,6 @@ if __name__ == "__main__":
     else:
         print(f"Current price: ${price:,.2f}")
         if price < TARGET_PRICE:
+            make_call(price)
             send_email(price)
-            print("Alert email sent!")
+            print("Alert call and email sent!")
