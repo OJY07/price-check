@@ -5,7 +5,7 @@ from email.message import EmailMessage
 from playwright.sync_api import sync_playwright
 
 URL = "https://www.amazon.com/dp/B0GR1BY1SZ"
-TARGET_PRICE = 1600.0
+TARGET_PRICE = 1400.0
 
 
 def get_price() -> float | None:
