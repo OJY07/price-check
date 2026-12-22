@@ -2,31 +2,24 @@ import os
 import re
 import smtplib
 from email.message import EmailMessage
-
-import requests
 from bs4 import BeautifulSoup
-
+from curl_cffi import requests
 
 URL = "https://www.amazon.com/dp/B0GR1BY1SZ"
 TARGET_PRICE = 1400.0
 
 HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) "
-        "Chrome/124.0.0.0 Safari/537.36"
-    ),
     "Accept-Language": "en-US,en;q=0.9",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
 }
 
 
 def get_price() -> float | None:
-    resp = requests.get(URL, headers=HEADERS, timeout=20)
+    resp = requests.get(URL, headers=HEADERS, impersonate="chrome", timeout=20)
     resp.raise_for_status()
     soup = BeautifulSoup(resp.text, "html.parser")
     print("Page title:", soup.title.get_text(strip=True) if soup.title else "No title")
 
-    # Try common Amazon price selectors
     selectors = [
         "span.a-price span.a-offscreen",
         "#priceblock_ourprice",
@@ -45,7 +38,7 @@ def get_price() -> float | None:
 
 def send_email(current_price: float):
     sender = os.environ["EMAIL_SENDER"]
-    password = os.environ["EMAIL_PASSWORD"]  # Gmail App Password
+    password = os.environ["EMAIL_PASSWORD"]
     recipient = os.environ["EMAIL_RECIPIENT"]
 
     msg = EmailMessage()
