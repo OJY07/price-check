@@ -2,37 +2,45 @@ import os
 import re
 import smtplib
 from email.message import EmailMessage
-from bs4 import BeautifulSoup
-from curl_cffi import requests
+from playwright.sync_api import sync_playwright
 
 URL = "https://www.amazon.com/dp/B0GR1BY1SZ"
 TARGET_PRICE = 1400.0
 
-HEADERS = {
-    "Accept-Language": "en-US,en;q=0.9",
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
-}
-
 
 def get_price() -> float | None:
-    resp = requests.get(URL, headers=HEADERS, impersonate="chrome", timeout=20)
-    resp.raise_for_status()
-    soup = BeautifulSoup(resp.text, "html.parser")
-    print("Page title:", soup.title.get_text(strip=True) if soup.title else "No title")
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        context = browser.new_context(
+            user_agent=(
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) "
+                "Chrome/124.0.0.0 Safari/537.36"
+            ),
+            locale="en-US",
+        )
+        page = context.new_page()
+        page.goto(URL, wait_until="domcontentloaded", timeout=30000)
+        page.wait_for_timeout(3000)  # Let dynamic price elements finish rendering
 
-    selectors = [
-        "span.a-price span.a-offscreen",
-        "#priceblock_ourprice",
-        "#priceblock_dealprice",
-        "span.priceToPay span.a-offscreen",
-    ]
-    for sel in selectors:
-        el = soup.select_one(sel)
-        if el and el.get_text(strip=True):
-            raw = el.get_text(strip=True)
-            match = re.search(r"[\d,]+\.\d{2}", raw)
-            if match:
-                return float(match.group(0).replace(",", ""))
+        print("Page title:", page.title())
+
+        selectors = [
+            "span.a-price span.a-offscreen",
+            "#priceblock_ourprice",
+            "#priceblock_dealprice",
+            "span.priceToPay span.a-offscreen",
+        ]
+        for sel in selectors:
+            loc = page.locator(sel).first
+            if loc.count() > 0:
+                raw = loc.inner_text().strip()
+                match = re.search(r"[\d,]+\.\d{2}", raw)
+                if match:
+                    browser.close()
+                    return float(match.group(0).replace(",", ""))
+
+        browser.close()
     return None
 
 
