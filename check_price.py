@@ -1,27 +1,38 @@
 import os
+import random
 import re
 import smtplib
 from email.message import EmailMessage
 from playwright.sync_api import sync_playwright
+from playwright_stealth import Stealth
 
 URL = "https://www.amazon.com/dp/B0GR1BY1SZ"
 TARGET_PRICE = 1400.0
 
+USER_AGENTS = [
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+]
+
 
 def get_price() -> float | None:
-    with sync_playwright() as p:
+    with Stealth().use_sync(sync_playwright()) as p:
         browser = p.chromium.launch(headless=True)
         context = browser.new_context(
-            user_agent=(
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                "AppleWebKit/537.36 (KHTML, like Gecko) "
-                "Chrome/124.0.0.0 Safari/537.36"
-            ),
+            user_agent=random.choice(USER_AGENTS),
             locale="en-US",
+            viewport={"width": 1920, "height": 1080},
+            extra_http_headers={
+                "Accept-Language": "en-US,en;q=0.9",
+                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+                "Referer": "https://www.google.com/",
+                "DNT": "1",
+            },
         )
         page = context.new_page()
         page.goto(URL, wait_until="domcontentloaded", timeout=30000)
-        page.wait_for_timeout(5000)  # Let dynamic price elements finish rendering
+        page.wait_for_timeout(random.randint(4000, 7000))  # Slight randomized wait
 
         print("Page title:", page.title())
 
@@ -66,8 +77,6 @@ def send_email(current_price: float):
 
 if __name__ == "__main__":
     price = get_price()
-    if price is None:
-        price = get_price()
     if price is None:
         print("Could not extract price (page layout changed or blocked by CAPTCHA).")
     else:
