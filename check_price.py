@@ -21,7 +21,7 @@ def get_price() -> float | None:
         )
         page = context.new_page()
         page.goto(URL, wait_until="domcontentloaded", timeout=30000)
-        page.wait_for_timeout(3000)  # Let dynamic price elements finish rendering
+        page.wait_for_timeout(5000)  # Let dynamic price elements finish rendering
 
         print("Page title:", page.title())
 
@@ -66,6 +66,8 @@ def send_email(current_price: float):
 
 if __name__ == "__main__":
     price = get_price()
+    if price is None:
+        price = get_price()
     if price is None:
         print("Could not extract price (page layout changed or blocked by CAPTCHA).")
     else:
