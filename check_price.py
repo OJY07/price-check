@@ -32,13 +32,23 @@ def get_price() -> float | None:
         )
         page = context.new_page()
         page.goto(URL, wait_until="domcontentloaded", timeout=30000)
+        page.wait_for_timeout(random.randint(4000, 7000))
+
+        # If Amazon shows the soft "Continue shopping" checkpoint, click it and reload the product URL
         btn = page.get_by_role("button", name="Continue shopping")
         if btn.count() > 0:
             btn.first.click()
             page.wait_for_timeout(random.randint(3000, 5000))
-        page.wait_for_timeout(random.randint(4000, 7000))  # Slight randomized wait
+            page.goto(URL, wait_until="domcontentloaded", timeout=30000)
+            page.wait_for_timeout(random.randint(4000, 6000))
 
-        print("Page title:", page.title())
+        title = page.title()
+        print("Page title:", title)
+
+        # Safety check: make sure we are actually on the MacBook Air page, not the homepage or a block page
+        if "MacBook" not in title:
+            browser.close()
+            return None
 
         selectors = [
             "span.a-price span.a-offscreen",
