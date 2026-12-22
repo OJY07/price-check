@@ -32,6 +32,10 @@ def get_price() -> float | None:
         )
         page = context.new_page()
         page.goto(URL, wait_until="domcontentloaded", timeout=30000)
+        btn = page.get_by_role("button", name="Continue shopping")
+        if btn.count() > 0:
+            btn.first.click()
+            page.wait_for_timeout(random.randint(3000, 5000))
         page.wait_for_timeout(random.randint(4000, 7000))  # Slight randomized wait
 
         print("Page title:", page.title())
