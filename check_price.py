@@ -24,6 +24,7 @@ def get_price() -> float | None:
     resp = requests.get(URL, headers=HEADERS, timeout=20)
     resp.raise_for_status()
     soup = BeautifulSoup(resp.text, "html.parser")
+    print("Page title:", soup.title.get_text(strip=True) if soup.title else "No title")
 
     # Try common Amazon price selectors
     selectors = [
