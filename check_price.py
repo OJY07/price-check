@@ -73,7 +73,7 @@ def get_price() -> float | None:
 
 def make_call(current_price: float):
     key = os.environ["IFTTT_WEBHOOK_KEY"]
-    url = f"https://maker.ifttt.com/trigger/macbook_price_drop/with/key/{key}"
+    url = f"https://maker.ifttt.com/trigger/price_drop/with/key/{key}"
     resp = requests.post(
         url,
         json={"value1": f"${current_price:,.2f}"},
