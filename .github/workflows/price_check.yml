@@ -13,6 +13,7 @@ jobs:
           python-version: "3.11"
       - run: pip install playwright
       - run: playwright install chromium
+      - run: pip install playwright playwright-stealth
       - name: Run price check
         env:
           EMAIL_SENDER: ${{ secrets.EMAIL_SENDER }}
