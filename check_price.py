@@ -9,7 +9,8 @@ from playwright.sync_api import sync_playwright
 from playwright_stealth import Stealth
 
 URL = "https://www.amazon.com/dp/B0GR1BY1SZ"
-TARGET_PRICE = 1400.0
+EMAIL_TARGET = 1600.0
+CALL_TARGET = 1400.0
 
 USER_AGENTS = [
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
@@ -82,17 +83,18 @@ def make_call(current_price: float):
     print("IFTTT call triggered:", resp.status_code, resp.text)
 
 
-def send_email(current_price: float):
+def send_email(current_price: float, threshold: float, is_urgent: bool = False):
     sender = os.environ["EMAIL_SENDER"]
     password = os.environ["EMAIL_PASSWORD"]
     recipient = os.environ["EMAIL_RECIPIENT"]
 
+    prefix = "🚨 URGENT " if is_urgent else ""
     msg = EmailMessage()
-    msg["Subject"] = f"Amazon Price Alert: ${current_price:,.2f} (Under ${TARGET_PRICE:,.0f}!)"
+    msg["Subject"] = f"{prefix}Amazon Price Alert: ${current_price:,.2f} (Under ${threshold:,.0f}!)"
     msg["From"] = sender
     msg["To"] = recipient
     msg.set_content(
-        f"The item dropped below ${TARGET_PRICE:,.2f}.\n\n"
+        f"The item dropped below ${threshold:,.2f}.\n\n"
         f"Current price: ${current_price:,.2f}\n"
         f"Link: {URL}"
     )
@@ -108,7 +110,10 @@ if __name__ == "__main__":
         print("Could not extract price (page layout changed or blocked by CAPTCHA).")
     else:
         print(f"Current price: ${price:,.2f}")
-        if price < TARGET_PRICE:
+        if price < CALL_TARGET:
             make_call(price)
-            send_email(price)
-            print("Alert call and email sent!")
+            send_email(price, CALL_TARGET, is_urgent=True)
+            print("Urgent call and email sent (under $1,400)!")
+        elif price < EMAIL_TARGET:
+            send_email(price, EMAIL_TARGET, is_urgent=False)
+            print("Email alert sent (under $1,500)!")
