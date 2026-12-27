@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 from playwright_stealth import Stealth
 
 URL = "https://www.amazon.com/dp/B0GR1BY1SZ"
-TARGET_PRICE = 1600.0
+TARGET_PRICE = 1400.0
 
 USER_AGENTS = [
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
