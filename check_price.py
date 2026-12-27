@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 from playwright_stealth import Stealth
 
 URL = "https://www.amazon.com/dp/B0GR1BY1SZ"
-EMAIL_TARGET = 1600.0
+EMAIL_TARGET = 1500.0
 CALL_TARGET = 1400.0
 
 USER_AGENTS = [
